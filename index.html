@@ -43,15 +43,24 @@ K:{n:'Почка',i:'🫘',p:1,d:'Всегда: яд сильнее ×2 (нуж�
 P:{n:'Шипы',i:'🌵',p:.25,d:'25%: добивает врага, у которого меньше 25% здоровья.'},
 N:{n:'Нейрон',i:'🧠',p:.5,d:'50%: следующий орган на ветке срабатывает гарантированно.'},
 G:{n:'Червь',i:'🪱',p:.3,d:'30%: рождает 2 мобов.'},
-Y:{n:'Ганглий',i:'🕸',p:.6,d:'60%: всплеск, 50% урона всем врагам рядом с целью.'}};
+Y:{n:'Ганглий',i:'🕸',p:.6,d:'60%: всплеск, 50% урона всем врагам рядом с целью.'},
+I:{n:'Лимфа',i:'💧',p:1,d:'Всегда: яд, кровь, кислота и замедление длятся вдвое дольше.'},
+M:{n:'Мышца',i:'💪',p:1,d:'Всегда: урон выстрела ×1.25.'},
+D:{n:'Артерия',i:'🩸',p:1,d:'Всегда: кровотечение, 3 урона/с в течение 3 с.'},
+V:{n:'Микробиом',i:'🦠',p:.4,d:'40%: заразный. Когда враг умирает, яд переходит на 2 ближайших.'},
+U:{n:'Мутаген',i:'🧬',p:.3,d:'30%: урон выстрела ×2.'},
+Q:{n:'Жало',i:'🦂',p:.35,d:'35%: паралич, враг стоит на месте 1 с.'},
+O:{n:'Змея',i:'🐍',p:.5,d:'50%: смертельный яд, 15 урона/с в течение 3 с.'},
+C:{n:'Щупальце',i:'🐙',p:.35,d:'35%: бьёт всех врагов вокруг башни на 60% урона.'},
+X:{n:'Ухо',i:'👂',p:.25,d:'25%: эхо, выстрел повторяется через 0.4 с (шансы бросаются заново).'}};
 const K=Object.keys(O);
-const RR={B:1,S:1,L:1,E:1,H:2,A:2,K:2,P:2,G:2,N:3,W:3,Z:3,Y:3};K.forEach(k=>O[k].r=RR[k]);const RN=['','обычный','редкий','эпический'];
+const RR={B:1,S:1,L:1,E:1,I:1,M:1,D:1,H:2,A:2,K:2,P:2,G:2,V:2,U:2,Q:2,N:3,W:3,Z:3,Y:3,O:3,C:3,X:3};K.forEach(k=>O[k].r=RR[k]);const RN=['','обычный','редкий','эпический'];
 const PT=[[0,60],[500,60],[500,170],[120,170],[120,290],[640,290]];
 const SL=[],TL=[];let TOT=0;
 for(let i=1;i<PT.length;i++){const l=Math.hypot(PT[i][0]-PT[i-1][0],PT[i][1]-PT[i-1][1]);SL.push(l);TOT+=l}
 function at(d){let i=0;while(i<SL.length-1&&d>SL[i]){d-=SL[i];i++}const t=Math.min(1,d/SL[i]),a=PT[i],b=PT[i+1];return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]}
 function segd(px,py,a,b){const dx=b[0]-a[0],dy=b[1]-a[1];let t=((px-a[0])*dx+(py-a[1])*dy)/(dx*dx+dy*dy);t=Math.max(0,Math.min(1,t));return Math.hypot(px-a[0]-t*dx,py-a[1]-t*dy)}
-const g={gold:90,lives:20,wave:0,run:false,en:[],tw:[],mites:[],fl:[],inv:{E:1,S:1,L:0,H:0,W:0,B:0,A:1,Z:0,K:0,P:0,N:1,G:0,Y:1},sel:null,sp:[{id:1,dmg:8,rate:.8,range:115}],ts:null,q:0,qt:0,over:false};
+const g={gold:90,lives:20,wave:0,run:false,en:[],tw:[],mites:[],fl:[],inv:{E:1,S:1,L:0,H:0,W:0,B:0,A:1,Z:0,K:0,P:0,N:1,G:0,Y:1,I:0,M:1,D:1,V:0,U:0,Q:0,O:0,C:0,X:0},sel:null,sp:[{id:1,dmg:8,rate:.8,range:115}],ts:null,q:0,qt:0,over:false};
 const C=document.getElementById('c'),x=C.getContext('2d'),$=id=>document.getElementById(id);
 function rnd(){const w=K.map(k=>[6,3,1][O[k].r-1]);let r=Math.random()*w.reduce((a,b)=>a+b),i=0;while((r-=w[i])>0)i++;return K[i]}
 function say(t){$('info').textContent=t}
@@ -69,16 +78,18 @@ if(g.gold<50){say('Не хватает крови: мозг стоит 50.');ret
 g.gold-=50;g.tw.push({x:px,y:py,br:[mkN()],sp:null,cd:0});norm(g.tw[g.tw.length-1]);g.ts=g.tw.length-1;ui()};
 $('box').onclick=()=>{if(g.gold<30)return;g.gold-=30;const k=rnd();g.inv[k]++;say('Лудка выдала: '+O[k].i+' '+O[k].n);ui()};
 $('go').onclick=()=>{if(g.run)return;g.wave++;g.q=6+g.wave*2;g.qt=0;g.run=true;ui()};
-function hit(e,d){if(e.vuln>0)d*=1.35;e.hp-=d;if(e.hp<=0&&!e.dead){e.dead=true;g.gold+=5+(g.wave>>1);if(Math.random()<.03){const q=mkSp();g.sp.push(q);say('С врага выпал спинной мозг')}if(Math.random()<.1){const k=rnd();g.inv[k]++;say('С врага выпал орган: '+O[k].i+' '+O[k].n)}ui()}}
-function shoot(t,e){
-let dmg=t.sp.dmg,crit=false,pois=false,slow=false,dbl=false,mite=0,acid=false,arc=false,kill=false,pm=1,splash=false;const ft=[],oks=[],fo=[];
+function hit(e,d){if(e.vuln>0)d*=1.35;e.hp-=d;if(e.hp<=0&&!e.dead){e.dead=true;if(e.cont)g.en.filter(q=>q!==e&&!q.dead).sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y)).slice(0,2).forEach(q=>{q.pois=4;q.pm=e.pm||1});g.gold+=5+(g.wave>>1);if(Math.random()<.03){const q=mkSp();g.sp.push(q);say('С врага выпал спинной мозг')}if(Math.random()<.1){const k=rnd();g.inv[k]++;say('С врага выпал орган: '+O[k].i+' '+O[k].n)}ui()}}
+function shoot(t,e,rep){
+let dmg=t.sp.dmg,crit=false,pois=false,slow=false,dbl=false,mite=0,acid=false,arc=false,kill=false,pm=1,splash=false,dur=1,mul=1,bleed=false,cont=false,stun=false,venom=false,tent=false,echo=false;const ft=[],oks=[],fo=[];
 fl(t).forEach((nd,i)=>{const o=nd.o,p=nd.p,ok=!!o&&(p<0||ft[p]);oks[i]=ok;const f=ok&&((p>=0&&fo[p])||Math.random()<O[o].p);ft[i]=f;if(!f)return;
-if(o=='E')crit=true;if(o=='S')pois=true;if(o=='L')slow=true;if(o=='H')dbl=true;if(o=='W')mite+=1;if(o=='B')dmg+=6;if(o=='A')acid=true;if(o=='Z')arc=true;if(o=='K')pm=2;if(o=='P')kill=true;if(o=='N')fo[i]=true;if(o=='Y')splash=true;if(o=='G')mite+=2});
+if(o=='E')crit=true;if(o=='S')pois=true;if(o=='L')slow=true;if(o=='H')dbl=true;if(o=='W')mite+=1;if(o=='B')dmg+=6;if(o=='A')acid=true;if(o=='Z')arc=true;if(o=='K')pm=2;if(o=='P')kill=true;if(o=='N')fo[i]=true;if(o=='Y')splash=true;if(o=='G')mite+=2;if(o=='I')dur=2;if(o=='M')mul*=1.25;if(o=='D')bleed=true;if(o=='V')cont=true;if(o=='U')mul*=2;if(o=='Q')stun=true;if(o=='O')venom=true;if(o=='C')tent=true;if(o=='X')echo=true});
 t.ft=ft;t.ok=oks;t.lt=performance.now();if(g.tw[g.ts]===t){brainUI();setTimeout(brainUI,330)}
-if(crit)dmg*=3;const n=dbl?2:1;for(let k=0;k<n;k++)hit(e,dmg);
-if(pois){e.pois=4;e.pm=pm}if(slow)e.slow=2;if(acid)e.vuln=3;
+if(crit)dmg*=3;dmg*=mul;const n=dbl?2:1;for(let k=0;k<n;k++)hit(e,dmg);
+if(pois){e.pois=4*dur;e.pm=pm}if(slow)e.slow=2*dur;if(acid)e.vuln=3*dur;if(bleed)e.bld=3*dur;if(venom)e.vn=3*dur;if(stun)e.stun=1;if(cont)e.cont=true;
 for(let k=0;k<mite;k++)g.mites.push({x:t.x+k*5,y:t.y,t:4});
 if(kill&&!e.dead&&e.hp<e.mx*.25)hit(e,e.hp+1);
+if(tent)g.en.forEach(q=>{if(!q.dead&&Math.hypot(q.x-t.x,q.y-t.y)<75)hit(q,dmg*.6)});
+if(echo&&!rep)setTimeout(()=>{if(t.sp&&!e.dead)shoot(t,e,true)},400);
 if(splash)g.en.forEach(q=>{if(q!==e&&!q.dead&&Math.hypot(q.x-e.x,q.y-e.y)<55)hit(q,dmg*.5)});
 if(arc)g.en.filter(q=>q!==e&&!q.dead&&Math.hypot(q.x-e.x,q.y-e.y)<90).sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y)).slice(0,2).forEach(q=>{hit(q,dmg*.6);g.fl.push({a:e.x,b:e.y,c:q.x,d:q.y,t:.15,col:'#7ee8ff'})});
 g.fl.push({a:t.x,b:t.y,c:e.x,d:e.y,t:.12,col:crit?'#ffd34d':pois?'#8be04a':'#fff'})}
@@ -121,7 +132,7 @@ function tick(now){const dt=Math.min(.05,(now-last)/1000);last=now;
 if(!g.over){
 if(g.run){g.qt-=dt;if(g.q>0&&g.qt<=0){g.q--;g.qt=.7;const m=34*Math.pow(1.17,g.wave);g.en.push({d:0,hp:m,mx:m,pois:0,slow:0,x:0,y:60})}
 if(g.q==0&&g.en.length==0){g.run=false;g.gold+=10;ui()}}
-g.en.forEach(e=>{if(e.pois>0){e.pois-=dt;hit(e,5*(e.pm||1)*dt)}if(e.slow>0)e.slow-=dt;if(e.vuln>0)e.vuln-=dt;e.d+=(46+g.wave)*(e.slow>0?.55:1)*dt;
+g.en.forEach(e=>{if(e.pois>0){e.pois-=dt;hit(e,5*(e.pm||1)*dt)}if(e.slow>0)e.slow-=dt;if(e.vuln>0)e.vuln-=dt;if(e.bld>0){e.bld-=dt;hit(e,3*dt)}if(e.vn>0){e.vn-=dt;hit(e,15*dt)}if(e.stun>0)e.stun-=dt;e.d+=e.stun>0?0:(46+g.wave)*(e.slow>0?.55:1)*dt;
 if(e.d>=TOT){e.dead=true;g.lives--;ui();if(g.lives<=0){g.over=true;say('Организм погиб. Обнови страницу, чтобы начать заново.')}}
 const p=at(Math.min(e.d,TOT));e.x=p[0];e.y=p[1]});
 g.en=g.en.filter(e=>!e.dead);
@@ -136,7 +147,7 @@ x.strokeStyle='#8c3a52';x.lineWidth=3;x.stroke();
 g.tw.forEach((t,i)=>{x.beginPath();x.arc(t.x,t.y,i===g.ts&&t.sp?t.sp.range:0,0,7);x.strokeStyle='rgba(255,255,255,.18)';x.lineWidth=1;x.stroke();
 x.fillStyle=t.sp?'#e58aa6':'#8a6a74';x.beginPath();x.arc(t.x,t.y,15,0,7);x.fill();x.strokeStyle=i===g.ts?'#fff':'#a64566';x.lineWidth=2;x.stroke();
 x.font='10px sans-serif';x.textAlign='center';x.fillStyle='#3a1220';x.fillText(fl(t).filter(q=>q.o).length+'/'+fl(t).length,t.x,t.y+4)});
-g.en.forEach(e=>{x.fillStyle=e.pois>0?'#8be04a':e.slow>0?'#7ec8ff':e.vuln>0?'#ff9a3c':'#d8d35a';x.beginPath();x.arc(e.x,e.y,9,0,7);x.fill();
+g.en.forEach(e=>{x.fillStyle=e.pois>0?'#8be04a':e.slow>0?'#7ec8ff':e.stun>0?'#fff':e.vuln>0?'#ff9a3c':'#d8d35a';x.beginPath();x.arc(e.x,e.y,9,0,7);x.fill();
 x.fillStyle='#000';x.fillRect(e.x-9,e.y-15,18,3);x.fillStyle='#e33';x.fillRect(e.x-9,e.y-15,18*Math.max(0,e.hp/e.mx),3)});
 g.mites.forEach(m=>{x.fillStyle='#fff';x.beginPath();x.arc(m.x,m.y,4,0,7);x.fill()});
 g.fl.forEach(f=>{x.strokeStyle=f.col;x.lineWidth=2;x.beginPath();x.moveTo(f.a,f.b);x.lineTo(f.c,f.d);x.stroke()})}
