@@ -52,22 +52,27 @@ U:{n:'Мутаген',i:'🧬',p:.3,d:'30%: урон выстрела ×2.'},
 Q:{n:'Жало',i:'🦂',p:.35,d:'35%: паралич, враг стоит на месте 1 с.'},
 O:{n:'Змея',i:'🐍',p:.5,d:'50%: смертельный яд, 15 урона/с в течение 3 с.'},
 C:{n:'Щупальце',i:'🐙',p:.35,d:'35%: бьёт всех врагов вокруг башни на 60% урона.'},
-X:{n:'Ухо',i:'👂',p:.25,d:'25%: эхо, выстрел повторяется через 0.4 с (шансы бросаются заново).'}};
+X:{n:'Ухо',i:'👂',p:.25,d:'25%: эхо, выстрел повторяется через 0.4 с (шансы бросаются заново).'},
+f:{n:'Клык',i:'🦷',p:1,w:1,dm:1,rt:1,rg:1,d:'Обычный укус: одна цель, без особенностей.'},
+c:{n:'Клешня',i:'🦀',p:1,w:1,dm:.7,rt:.6,rg:.9,d:'Быстрые удары: темп ×1.7, урон ×0.7, дальность ×0.9.'},
+s:{n:'Плевок',i:'💦',p:1,w:1,dm:.9,rt:1,rg:1.15,d:'Кислотный плевок: 50% урона врагам рядом с целью, дальность ×1.15, урон ×0.9.'},
+h:{n:'Рог',i:'🦌',p:1,w:1,dm:2.2,rt:1.9,rg:1,d:'Тяжёлый удар: урон ×2.2, темп ×0.5.'},
+m:{n:'Рой',i:'🐝',p:1,w:1,dm:.6,rt:1,rg:1,mt:3,d:'Бьёт сразу 3 цели, каждую на 60% урона.'}};
 const K=Object.keys(O);
-const RR={B:1,S:1,L:1,E:1,I:1,M:1,D:1,H:2,A:2,K:2,P:2,G:2,V:2,U:2,Q:2,N:3,W:3,Z:3,Y:3,O:3,C:3,X:3};K.forEach(k=>O[k].r=RR[k]);const RN=['','обычный','редкий','эпический'];
+const RR={B:1,S:1,L:1,E:1,I:1,M:1,D:1,H:2,A:2,K:2,P:2,G:2,V:2,U:2,Q:2,N:3,W:3,Z:3,Y:3,O:3,C:3,X:3,f:1,c:1,s:2,h:2,m:3};K.forEach(k=>O[k].r=RR[k]);const RN=['','обычный','редкий','эпический'];
 const PT=[[0,60],[500,60],[500,170],[120,170],[120,290],[640,290]];
 const SL=[],TL=[];let TOT=0;
 for(let i=1;i<PT.length;i++){const l=Math.hypot(PT[i][0]-PT[i-1][0],PT[i][1]-PT[i-1][1]);SL.push(l);TOT+=l}
 function at(d){let i=0;while(i<SL.length-1&&d>SL[i]){d-=SL[i];i++}const t=Math.min(1,d/SL[i]),a=PT[i],b=PT[i+1];return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]}
 function segd(px,py,a,b){const dx=b[0]-a[0],dy=b[1]-a[1];let t=((px-a[0])*dx+(py-a[1])*dy)/(dx*dx+dy*dy);t=Math.max(0,Math.min(1,t));return Math.hypot(px-a[0]-t*dx,py-a[1]-t*dy)}
-const g={gold:90,lives:20,wave:0,run:false,en:[],tw:[],mites:[],fl:[],inv:{E:1,S:1,L:0,H:0,W:0,B:0,A:1,Z:0,K:0,P:0,N:1,G:0,Y:1,I:0,M:1,D:1,V:0,U:0,Q:0,O:0,C:0,X:0},sel:null,sp:[{id:1,dmg:8,rate:.8,range:115}],ts:null,q:0,qt:0,over:false};
+const g={gold:90,lives:20,wave:0,run:false,en:[],tw:[],mites:[],fl:[],inv:{E:1,S:1,L:0,H:0,W:0,B:0,A:1,Z:0,K:0,P:0,N:1,G:0,Y:1,I:0,M:1,D:1,V:0,U:0,Q:0,O:0,C:0,X:0,f:2,c:1,s:0,h:0,m:0},sel:null,sp:[{id:1,dmg:8,rate:.8,range:115}],ts:null,q:0,qt:0,over:false};
 const C=document.getElementById('c'),x=C.getContext('2d'),$=id=>document.getElementById(id);
 function rnd(){const w=K.map(k=>[6,3,1][O[k].r-1]);let r=Math.random()*w.reduce((a,b)=>a+b),i=0;while((r-=w[i])>0)i++;return K[i]}
 function say(t){$('info').textContent=t}
 function ui(){
 $('gold').textContent='🩸 '+g.gold;$('lives').textContent='❤ '+g.lives;$('wave').textContent='Волна '+g.wave;
 $('go').disabled=g.run||g.over;$('box').disabled=g.gold<30||g.over;$('bsp').disabled=g.gold<40||g.over;
-$('inv').innerHTML='';K.forEach(k=>{if(!g.inv[k])return;const b=document.createElement('button');b.textContent=O[k].i+' '+O[k].n+' ×'+g.inv[k];b.className=g.sel===k?'on':'';if(g.sel!==k&&O[k].r>1)b.style.borderColor=O[k].r>2?'#9b4fd6':'#3a7bd5';b.onclick=()=>{g.sel=g.sel===k?null:k;say(g.sel?O[k].n+' ('+RN[O[k].r]+(O[k].r>1?', делит ветку на '+O[k].r:', не делит ветку')+'): '+O[k].d:'');ui()};$('inv').appendChild(b)});
+$('inv').innerHTML='';K.forEach(k=>{if(!g.inv[k])return;const b=document.createElement('button');b.textContent=(O[k].w?'⚔ ':'')+O[k].i+' '+O[k].n+' ×'+g.inv[k];b.className=g.sel===k?'on':'';if(g.sel!==k&&O[k].r>1)b.style.borderColor=O[k].r>2?'#9b4fd6':'#3a7bd5';b.onclick=()=>{g.sel=g.sel===k?null:k;say(g.sel?O[k].n+' ('+RN[O[k].r]+(O[k].w?', оружие':O[k].r>1?', делит ветку на '+O[k].r:', не делит ветку')+'): '+O[k].d:'');ui()};$('inv').appendChild(b)});
 g.sp.forEach(q=>{const b=document.createElement('button');b.textContent='🧵 Урон '+q.dmg+' · темп '+q.rate+' · дальн. '+q.range;b.className=g.sel==='#'+q.id?'on':'';b.onclick=()=>{g.sel=g.sel==='#'+q.id?null:'#'+q.id;say('Спинной мозг задаёт начальные характеристики башни. Открой мозг турели и тапни слева спинной мозг.');ui()};$('inv').appendChild(b)});
 brainUI()}
 C.onclick=e=>{if(g.over)return;const r=C.getBoundingClientRect(),px=(e.clientX-r.left)*640/r.width,py=(e.clientY-r.top)*360/r.height;
@@ -75,12 +80,12 @@ const i=g.tw.findIndex(t=>Math.hypot(t.x-px,t.y-py)<20);
 if(i>=0){g.ts=i;ui();return}
 for(let j=0;j<PT.length-1;j++)if(segd(px,py,PT[j],PT[j+1])<30){say('Тут идёт путь врагов.');return}
 if(g.gold<50){say('Не хватает крови: мозг стоит 50.');return}
-g.gold-=50;g.tw.push({x:px,y:py,br:[mkN()],sp:null,cd:0});norm(g.tw[g.tw.length-1]);g.ts=g.tw.length-1;ui()};
+g.gold-=50;g.tw.push({x:px,y:py,br:[mkN()],sp:null,wp:null,cd:0});norm(g.tw[g.tw.length-1]);g.ts=g.tw.length-1;ui()};
 $('box').onclick=()=>{if(g.gold<30)return;g.gold-=30;const k=rnd();g.inv[k]++;say('Лудка выдала: '+O[k].i+' '+O[k].n);ui()};
 $('go').onclick=()=>{if(g.run)return;g.wave++;g.q=6+g.wave*2;g.qt=0;g.run=true;ui()};
 function hit(e,d){if(e.vuln>0)d*=1.35;e.hp-=d;if(e.hp<=0&&!e.dead){e.dead=true;if(e.cont)g.en.filter(q=>q!==e&&!q.dead).sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y)).slice(0,2).forEach(q=>{q.pois=4;q.pm=e.pm||1});g.gold+=5+(g.wave>>1);if(Math.random()<.03){const q=mkSp();g.sp.push(q);say('С врага выпал спинной мозг')}if(Math.random()<.1){const k=rnd();g.inv[k]++;say('С врага выпал орган: '+O[k].i+' '+O[k].n)}ui()}}
 function shoot(t,e,rep){
-let dmg=t.sp.dmg,crit=false,pois=false,slow=false,dbl=false,mite=0,acid=false,arc=false,kill=false,pm=1,splash=false,dur=1,mul=1,bleed=false,cont=false,stun=false,venom=false,tent=false,echo=false;const ft=[],oks=[],fo=[];
+const W=O[t.wp];let dmg=t.sp.dmg*W.dm,crit=false,pois=false,slow=false,dbl=false,mite=0,acid=false,arc=false,kill=false,pm=1,splash=false,dur=1,mul=1,bleed=false,cont=false,stun=false,venom=false,tent=false,echo=false;const ft=[],oks=[],fo=[];
 fl(t).forEach((nd,i)=>{const o=nd.o,p=nd.p,ok=!!o&&(p<0||ft[p]);oks[i]=ok;const f=ok&&((p>=0&&fo[p])||Math.random()<O[o].p);ft[i]=f;if(!f)return;
 if(o=='E')crit=true;if(o=='S')pois=true;if(o=='L')slow=true;if(o=='H')dbl=true;if(o=='W')mite+=1;if(o=='B')dmg+=6;if(o=='A')acid=true;if(o=='Z')arc=true;if(o=='K')pm=2;if(o=='P')kill=true;if(o=='N')fo[i]=true;if(o=='Y')splash=true;if(o=='G')mite+=2;if(o=='I')dur=2;if(o=='M')mul*=1.25;if(o=='D')bleed=true;if(o=='V')cont=true;if(o=='U')mul*=2;if(o=='Q')stun=true;if(o=='O')venom=true;if(o=='C')tent=true;if(o=='X')echo=true});
 t.ft=ft;t.ok=oks;t.lt=performance.now();if(g.tw[g.ts]===t){brainUI();setTimeout(brainUI,330)}
@@ -89,8 +94,9 @@ if(pois){e.pois=4*dur;e.pm=pm}if(slow)e.slow=2*dur;if(acid)e.vuln=3*dur;if(bleed
 for(let k=0;k<mite;k++)g.mites.push({x:t.x+k*5,y:t.y,t:4});
 if(kill&&!e.dead&&e.hp<e.mx*.25)hit(e,e.hp+1);
 if(tent)g.en.forEach(q=>{if(!q.dead&&Math.hypot(q.x-t.x,q.y-t.y)<75)hit(q,dmg*.6)});
-if(echo&&!rep)setTimeout(()=>{if(t.sp&&!e.dead)shoot(t,e,true)},400);
-if(splash)g.en.forEach(q=>{if(q!==e&&!q.dead&&Math.hypot(q.x-e.x,q.y-e.y)<55)hit(q,dmg*.5)});
+if(echo&&!rep)setTimeout(()=>{if(t.sp&&t.wp&&!e.dead)shoot(t,e,true)},400);
+if(W.mt)g.en.filter(q=>q!==e&&!q.dead&&Math.hypot(q.x-t.x,q.y-t.y)<t.sp.range*W.rg).sort((a,b)=>b.d-a.d).slice(0,W.mt-1).forEach(q=>{hit(q,dmg);g.fl.push({a:t.x,b:t.y,c:q.x,d:q.y,t:.12,col:'#ffe066'})});
+if(splash||W.sp)g.en.forEach(q=>{if(q!==e&&!q.dead&&Math.hypot(q.x-e.x,q.y-e.y)<55)hit(q,dmg*.5)});
 if(arc)g.en.filter(q=>q!==e&&!q.dead&&Math.hypot(q.x-e.x,q.y-e.y)<90).sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y)).slice(0,2).forEach(q=>{hit(q,dmg*.6);g.fl.push({a:e.x,b:e.y,c:q.x,d:q.y,t:.15,col:'#7ee8ff'})});
 g.fl.push({a:t.x,b:t.y,c:e.x,d:e.y,t:.12,col:crit?'#ffd34d':pois?'#8be04a':'#fff'})}
 const NP=[[290,95],[400,95],[510,95],[290,275],[400,275]],PAR=[-1,0,1,-1,3],WP=[170,185],SP=[45,185];
@@ -102,11 +108,11 @@ let s='<svg viewBox="0 0 640 360" style="width:100%;height:100%"><ellipse cx="35
 s+=nv(SP,WP,on&&!!q);
 F.forEach((d,i)=>{const pn=d.p<0?WP:[F[d.p].n.x,F[d.p].n.py];s+=nv(pn,[d.n.x,d.n.py],ok[i]&&on)});
 s+='<g data-sp style="cursor:pointer"><rect x="4" y="147" width="88" height="76" rx="14" fill="'+(q?'#c9a36a':'#c9738f')+'" stroke="#6b4a1f" stroke-width="3"'+(q?'':' stroke-dasharray="5 4"')+'/>'+(q?tx(48,163,10,'#3a2410','Спинной мозг')+tx(48,178,10,'#3a2410','Урон '+q.dmg)+tx(48,192,10,'#3a2410','Темп '+q.rate+' с')+tx(48,206,10,'#3a2410','Дальн. '+q.range):tx(48,181,11,'#3a1220','＋ вставь')+tx(48,195,11,'#3a1220','спинной мозг'))+'</g>';
-s+='<circle cx="170" cy="185" r="30" fill="'+(!q?'#b99aa5':on?'#fff':'#f6d56a')+'" stroke="#6b4a1f" stroke-width="3"/>'+tx(170,194,26,'#000','🦷')+tx(170,230,11,'#3a1220','Оружие');
+const wp=t.wp?O[t.wp]:null;s+='<g data-w style="cursor:pointer"><circle cx="170" cy="185" r="30" fill="'+(!wp?'#c9738f':on?'#fff':'#f6d56a')+'" stroke="'+(wp?['','#6b4a1f','#3a7bd5','#9b4fd6'][wp.r]:'#6b4a1f')+'" stroke-width="3"'+(wp?'':' stroke-dasharray="5 4"')+'/>'+tx(170,194,26,'#000',wp?wp.i:'+')+tx(170,230,11,'#3a1220',wp?wp.n:'оружие')+'</g>';
 F.forEach((d,i)=>{const o=d.o,px=d.n.x,py=d.n.py,par=d.p<0||F[d.p].o,f=ft[i]&&on;
 s+='<g data-i="'+i+'" style="cursor:pointer"><circle cx="'+px+'" cy="'+py+'" r="'+r+'" fill="'+(f?'#fff6c2':o?'#fbe3ea':'#c9738f')+'" stroke="'+(f?'#ffd34d':o?['','#6b2a40','#3a7bd5','#9b4fd6'][O[o].r]:'#6b2a40')+'" stroke-width="'+(f?5:3)+'"'+(par?'':' stroke-dasharray="5 4"')+'/>'+tx(px,py+r*.3,Math.round(r*.85),'#000',o?O[o].i:'+')+(o&&rh>=52?tx(px,py+r+14,10,'#3a1220',O[o].n+' '+Math.round(O[o].p*100)+'%'+(O[o].r>1?' ×'+O[o].r:'')):'')+'</g>'});
 s+=tx(350,17,11,'#e9a0b4','Орган работает, только если сработал предыдущий. Чем реже орган, тем больше веток он даёт')+'</svg>';
-b.innerHTML='<div class="ttl">Мозг №'+(g.ts+1)+(q?'':' · нет спинного мозга')+'</div><button class="x" data-x>✕</button>'+s+(n<4?'<button class="bb" data-b>＋ ветка ('+[0,40,70,100][n]+')</button>':'');b.hidden=false}
+b.innerHTML='<div class="ttl">Мозг №'+(g.ts+1)+(q&&t.wp?'':' · нужны спинной мозг и оружие')+'</div><button class="x" data-x>✕</button>'+s+(n<4?'<button class="bb" data-b>＋ ветка ('+[0,40,70,100][n]+')</button>':'');b.hidden=false}
 $('bsp').onclick=()=>{if(g.gold<40)return;g.gold-=40;const q=mkSp();g.sp.push(q);say('Купил спинной мозг: урон '+q.dmg+', темп '+q.rate+', дальн. '+q.range);ui()};
 $('brain').onclick=e=>{const t=g.tw[g.ts];if(!t)return;
 if(e.target.closest('[data-x]')){g.ts=null;ui();return}
@@ -115,8 +121,9 @@ if(e.target.closest('[data-sp]')){const old=t.sp;
 if(g.sel&&g.sel[0]=='#'){const j=g.sp.findIndex(q=>'#'+q.id==g.sel);if(j>=0){t.sp=g.sp.splice(j,1)[0];if(old)g.sp.push(old);g.sel=null}}
 else if(old){g.sp.push(old);t.sp=null}
 ui();return}
+if(e.target.closest('[data-w]')){const old=t.wp;if(g.sel&&g.sel[0]!='#'&&O[g.sel].w&&g.inv[g.sel]>0){if(old)g.inv[old]++;t.wp=g.sel;g.inv[g.sel]--}else if(old&&!g.sel){g.inv[old]++;t.wp=null}else say('Выбери оружие в инвентаре и тапни слот оружия.');ui();return}
 const k=e.target.closest('[data-i]');if(!k)return;const nd=fl(t)[+k.dataset.i];if(!nd)return;const m=nd.n;
-if(g.sel&&g.sel[0]!='#'&&g.inv[g.sel]>0){if(m.o)g.inv[m.o]++;m.o=g.sel;g.inv[g.sel]--}else if(m.o){g.inv[m.o]++;m.o=null}
+if(g.sel&&g.sel[0]!='#'&&O[g.sel].w)say('Оружие ставится в слот оружия.');else if(g.sel&&g.sel[0]!='#'&&g.inv[g.sel]>0){if(m.o)g.inv[m.o]++;m.o=g.sel;g.inv[g.sel]--}else if(m.o){g.inv[m.o]++;m.o=null}
 norm(t);ui()};
 let sid=1;function mkSp(){return{id:++sid,dmg:Math.round(5+Math.random()*10),rate:+(.5+Math.random()*.7).toFixed(2),range:Math.round(90+Math.random()*50)}}
 const mkN=()=>({o:null,k:[]});
@@ -136,7 +143,7 @@ g.en.forEach(e=>{if(e.pois>0){e.pois-=dt;hit(e,5*(e.pm||1)*dt)}if(e.slow>0)e.slo
 if(e.d>=TOT){e.dead=true;g.lives--;ui();if(g.lives<=0){g.over=true;say('Организм погиб. Обнови страницу, чтобы начать заново.')}}
 const p=at(Math.min(e.d,TOT));e.x=p[0];e.y=p[1]});
 g.en=g.en.filter(e=>!e.dead);
-g.tw.forEach(t=>{t.cd-=dt;if(t.cd>0||!t.sp)return;let b=null;g.en.forEach(e=>{if(Math.hypot(e.x-t.x,e.y-t.y)<t.sp.range&&(!b||e.d>b.d))b=e});if(b){shoot(t,b);t.cd=t.sp.rate}});
+g.tw.forEach(t=>{t.cd-=dt;if(t.cd>0||!t.sp||!t.wp)return;let b=null;g.en.forEach(e=>{if(Math.hypot(e.x-t.x,e.y-t.y)<t.sp.range*O[t.wp].rg&&(!b||e.d>b.d))b=e});if(b){shoot(t,b);t.cd=t.sp.rate*O[t.wp].rt}});
 g.mites.forEach(m=>{m.t-=dt;let b=null,bd=1e9;g.en.forEach(e=>{const d=Math.hypot(e.x-m.x,e.y-m.y);if(d<bd){bd=d;b=e}});
 if(b){if(bd>8){m.x+=(b.x-m.x)/bd*95*dt;m.y+=(b.y-m.y)/bd*95*dt}else hit(b,18*dt)}});
 g.mites=g.mites.filter(m=>m.t>0);g.fl.forEach(f=>f.t-=dt);g.fl=g.fl.filter(f=>f.t>0)}
@@ -144,8 +151,8 @@ draw();requestAnimationFrame(tick)}
 function draw(){x.clearRect(0,0,640,360);
 x.lineCap='round';x.lineJoin='round';x.strokeStyle='#5a2434';x.lineWidth=34;x.beginPath();PT.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke();
 x.strokeStyle='#8c3a52';x.lineWidth=3;x.stroke();
-g.tw.forEach((t,i)=>{x.beginPath();x.arc(t.x,t.y,i===g.ts&&t.sp?t.sp.range:0,0,7);x.strokeStyle='rgba(255,255,255,.18)';x.lineWidth=1;x.stroke();
-x.fillStyle=t.sp?'#e58aa6':'#8a6a74';x.beginPath();x.arc(t.x,t.y,15,0,7);x.fill();x.strokeStyle=i===g.ts?'#fff':'#a64566';x.lineWidth=2;x.stroke();
+g.tw.forEach((t,i)=>{x.beginPath();x.arc(t.x,t.y,i===g.ts&&t.sp&&t.wp?t.sp.range*O[t.wp].rg:0,0,7);x.strokeStyle='rgba(255,255,255,.18)';x.lineWidth=1;x.stroke();
+x.fillStyle=t.sp&&t.wp?'#e58aa6':'#8a6a74';x.beginPath();x.arc(t.x,t.y,15,0,7);x.fill();x.strokeStyle=i===g.ts?'#fff':'#a64566';x.lineWidth=2;x.stroke();
 x.font='10px sans-serif';x.textAlign='center';x.fillStyle='#3a1220';x.fillText(fl(t).filter(q=>q.o).length+'/'+fl(t).length,t.x,t.y+4)});
 g.en.forEach(e=>{x.fillStyle=e.pois>0?'#8be04a':e.slow>0?'#7ec8ff':e.stun>0?'#fff':e.vuln>0?'#ff9a3c':'#d8d35a';x.beginPath();x.arc(e.x,e.y,9,0,7);x.fill();
 x.fillStyle='#000';x.fillRect(e.x-9,e.y-15,18,3);x.fillStyle='#e33';x.fillRect(e.x-9,e.y-15,18*Math.max(0,e.hp/e.mx),3)});
